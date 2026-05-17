@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM : Hématopoïèse</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+
+        .score-board {
+            position: sticky;
+            top: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            z-index: 100;
+            width: fit-content;
+            margin: 0 auto 20px auto;
+        }
+
+        .part-title {
+            background-color: var(--secondary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 5px;
+            margin: 40px 0 20px 0;
+            font-size: 1.3em;
+        }
+
+        .question-card {
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: box-shadow 0.3s;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+
+        .options li {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f1f8ff;
+            border-color: var(--secondary);
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+
+        .btn-check {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-check:hover {
+            background-color: #2980b9;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+            animation: fadeIn 0.3s;
+        }
+
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Révision : L'Hématopoïèse</h1>
+    <div class="score-board">Score : <span id="score">0</span> / 100</div>
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    // Vos données brutes injectées ici
+    const rawText = `
+Partie 1 : Définitions et composition du sang (Q1 - Q10)
+Q1. L'hématopoïèse est l'ensemble des processus physiologiques aboutissant à : A) La destruction des cellules sanguines B) La production continue et régulée des cellules sanguines C) La coagulation du sang D) La filtration de la lymphe. Rép: B
+Q2. Le tissu hématopoïétique est considéré comme un tissu à : A) Renouvellement lent B) Renouvellement rapide C) Absence de renouvellement D) Renouvellement pathologique. Rép: B
+Q3. Les hématies sont aussi appelées : A) Leucocytes B) Thrombocytes C) Globules rouges D) Macrophages. Rép: C
+Q4. La myélopoïèse ne comprend PAS la production de : A) Globules rouges B) Plaquettes C) Lymphocytes T D) Granulocytes. Rép: C
+Q5. La production des plaquettes s'appelle : A) Érythropoïèse B) Monocytopoïèse C) Granulopoïèse D) Mégacaryopoïèse. Rép: D
+Q6. La lymphopoïèse produit : A) Uniquement les lymphocytes B B) Les lymphocytes B, T et NK C) Les monocytes et lymphocytes D) Les PNN et lymphocytes. Rép: B
+Q7. Quel est le volume sanguin moyen par rapport au poids du corps ? A) 50ml/kg B) 70ml/kg C) 90ml/kg D) 100ml/kg. Rép: B
+Q8. Le plasma est constitué de : A) Cellules sanguines uniquement B) Eau, sels minéraux, molécules organiques et facteurs de coagulation C) Sérum sans eau D) Plaquettes et globules blancs. Rép: B
+Q9. Le sérum est défini comme : A) Le plasma dépourvu de ses facteurs de coagulation B) Le sang total non centrifugé C) Le culot cellulaire rouge D) Le liquide intracellulaire. Rép: A
+Q10. Lors d'un prélèvement sur tube sans anticoagulant, on obtient : A) Du plasma B) Uniquement des hématies C) Du sérum et un caillot D) Uniquement des plaquettes. Rép: C
+Partie 2 : Le Cycle Cellulaire (Q11 - Q16)
+Q11. La phase G0 du cycle cellulaire correspond à : A) La duplication de l'ADN B) La séparation du cytoplasme C) L'absence de signaux de prolifération (repos) D) L'alignement des chromosomes. Rép: C
+Q12. La réplication de l'ADN se déroule pendant la phase : A) G1 B) S C) G2 D) M. Rép: B
+Q13. La mitose se termine par la séparation du cytoplasme, appelée : A) Télophase B) Cytocinèse C) Anaphase D) Interphase. Rép: B
+Q14. L'alignement des chromosomes sur le plan équatorial a lieu lors de la : A) Prophase B) Métaphase C) Anaphase D) Télophase. Rép: B
+Q15. La séparation des chromatides sœurs vers les pôles opposés est la : A) Prophase B) Métaphase C) Anaphase D) Télophase. Rép: C
+Q16. La protéine Rb agit au niveau de : A) La cytocinèse B) La phase G2 C) Point de restriction avant la phase S D) L'anaphase. Rép: C
+Partie 3 : Les Organes Hématopoïétiques (Q17 - Q45)
+Q17. Parmi ces organes, lequel est un organe hématopoïétique central ? A) Rate B) Ganglion lymphatique C) Thymus D) Amygdale. Rép: C
+Q18. Les organes périphériques sont le siège de : A) La maturation antigène-indépendante B) La maturation antigène-dépendante C) La production exclusive de CSH D) La destruction du MALT. Rép: B
+Q19. La moelle osseuse active est de couleur : A) Jaune B) Rouge C) Grise D) Blanche. Rép: B
+Q20. La moelle osseuse inactive, riche en adipocytes, est : A) Jaune B) Rouge C) Grise D) Bleue. Rép: A
+Q21. Une moelle fibreuse pathologique est de couleur : A) Jaune B) Grise C) Rouge D) Verte. Rép: B
+Q22. Le microenvironnement médullaire (niche) contient des cellules stromales, dont : A) Les CSH B) Les adipocytes, fibroblastes et cellules endothéliales C) Les lymphocytes matures D) Les hématies. Rép: B
+Q23. La matrice protéique extracellulaire de la MO contient : A) Fibronectine, collagène et protéoglycanes B) Hémoglobine C) Anticorps D) Albumine. Rép: A
+Q24. La libération des cellules de la moelle dans le sang se fait par : A) Phagocytose B) Migration transendothéliale à travers les sinusoïdes C) Destruction de l'os D) Osmose. Rép: B
+Q25. Les sinusoïdes vasculaires de la moelle ont des pores mesurant environ : A) 0.1 µm B) 1 à 3 µm C) 10 à 20 µm D) 50 µm. Rép: B
+Q26. Le thymus est situé : A) Dans l'hypochondre gauche B) Dans le médiastin antéro-supérieur C) Dans l'abdomen D) Autour des intestins. Rép: B
+Q27. Le thymus est le lieu de la maturation non antigénique des : A) Lymphocytes B B) Plaquettes C) Lymphocytes T D) Macrophages. Rép: C
+Q28. Les corpuscules de Hassal se trouvent dans : A) La zone corticale du thymus B) La zone médullaire du thymus C) La rate D) Les ganglions lymphatiques. Rép: B
+Q29. Quel organe lymphoïde est le plus volumineux ? A) Thymus B) Rate C) Amygdale palatine D) Appendice. Rép: B
+Q30. Dans la rate, la pulpe rouge est : A) Faite de follicules lymphoïdes B) Riche en hématies et cordons de Billroth C) Le lieu exclusif de la maturation des lymphocytes T D) Dépourvue de vaisseaux. Rép: B
+Q31. La pulpe blanche de la rate contient : A) Les hématies sénescentes B) Les manchons lymphoïdes péri-artériolaires (T) et les follicules (B) C) La moelle rouge D) Uniquement des macrophages. Rép: B
+Q32. Le rôle des cordons de Billroth dans la rate est de : A) Piéger les hématies sénescentes B) Produire la moelle jaune C) Sécréter l'EPO D) Produire des plaquettes. Rép: A
+Q33. Les ganglions lymphatiques possèdent une capsule séparée du parenchyme par : A) Une artère B) Une veine C) Un sinus D) Un corpuscule. Rép: C
+Q34. Dans un ganglion, la zone corticale externe est le siège des : A) Follicules lymphoïdes (lymphocytes B) B) Lymphocytes T exclusifs C) Cellules souches D) Macrophages exclusifs. Rép: A
+Q35. La zone para-corticale du ganglion est riche en : A) Lymphocytes B B) Lymphocytes T et cellules dendritiques C) Hématies D) Adipocytes. Rép: B
+Q36. Un follicule primaire dans un ganglion contient : A) Des centroblastes B) Des lymphocytes B au repos C) Un centre germinatif D) Une thèque lymphoïde. Rép: B
+Q37. Un follicule secondaire apparaît après : A) Une anémie B) La naissance C) Une stimulation antigénique D) La puberté. Rép: C
+Q38. Le centre germinatif d'un follicule secondaire comprend une zone sombre faite de : A) Centrocytes B) Centroblastes C) Macrophages D) Cellules M. Rép: B
+Q39. La zone claire du centre germinatif est faite de : A) Centroblastes B) Centrocytes et cellules dendritiques C) Hématies D) Plaquettes. Rép: B
+Q40. MALT signifie : A) Macrophage Associated Lymphoid Tissue B) Mucosa-Associated Lymphoid Tissue C) Myeloid Associated Lymphatic Tract D) Multiple Antigen Lymphoid Tissue. Rép: B
+Q41. Le GALT correspond au tissu lymphoïde associé à : A) L'appareil respiratoire B) L'appareil digestif/intestinal C) La peau D) L'appareil urogénital. Rép: B
+Q42. L'anneau de Waldeyer regroupe : A) Les plaques de Peyer B) Les amygdales C) Les ganglions inguinaux D) Les cordons de Billroth. Rép: B
+Q43. Les plaques de Peyer se trouvent dans : A) L'intestin grêle B) Les poumons C) Le thymus D) La rate. Rép: A
+Q44. La capture et le transfert des antigènes dans la muqueuse intestinale sont assurés par : A) Les cellules de Hassal B) Les cellules M (microfold) C) Les centroblastes D) Les cellules endothéliales des sinusoïdes. Rép: B
+Q45. L'infection des amygdales (protection des voies respiratoires/digestives) provoque : A) Une leucémie B) Une anémie C) Une angine D) Une splénomégalie. Rép: C
+Partie 4 : Ontogénie (Embryologie) (Q46 - Q53)
+Q46. La première phase de l'hématopoïèse embryonnaire est la période : A) Médullaire B) Hépato-splénique C) Mésoblastique D) Thymique. Rép: C
+Q47. L'hématopoïèse primitive débute au niveau du : A) Foie B) Sac vitellin (à partir du 19e jour) C) Thymus D) Crâne. Rép: B
+Q48. La région AGM correspond à : A) Aorte-Gonades-Mésonéphros B) Amygdale-Ganglion-MALT C) Artère-Glande-Moelle D) Aucune de ces réponses. Rép: A
+Q49. La période hépato-splénique s'étend de : A) La naissance à 5 ans B) 5 semaines à 5 mois C) 19 jours à 2 mois D) 5 mois à la naissance. Rép: B
+Q50. À partir du 5ème mois de gestation, l'hématopoïèse devient principalement : A) Hépatique B) Splénique C) Médullaire D) Vitelline. Rép: C
+Q51. Chez l'adulte, l'hématopoïèse a lieu exclusivement dans : A) Le foie et la rate B) Tous les os du corps C) Les os plats et l'extrémité des os longs D) Uniquement le fémur. Rép: C
+Q52. Jusqu'à quel stade les lymphocytes T sont-ils produits dans la moelle avant de migrer au thymus ? A) CD4+ matures B) Stade pré-T C) Stade centroblaste D) Stade plasmocyte. Rép: B
+Q53. Chez l'enfant en bas âge, quelle proportion de la moelle est hématopoïétique (rouge) ? A) 10% B) 50% C) Toute la moelle D) Aucune. Rép: C
+Partie 5 : Compartiments et Cinétique (Q54 - Q80)
+Q54. L'hématopoïèse est structurée en image pyramidale avec au sommet : A) Les cellules sanguines matures B) Les CSH C) Les progéniteurs D) Les précurseurs. Rép: B
+Q55. Quelles cellules sont capables d'autorenouvellement et de pluripotence ? A) Les globules rouges B) Les précurseurs C) Les progéniteurs D) Les CSH. Rép: D
+Q56. Peut-on identifier morphologiquement une CSH au microscope ? A) Oui, par sa grande taille B) Oui, par sa couleur rouge C) Non D) Oui, grâce à son noyau polylobé. Rép: C
+Q57. Le principal marqueur de surface (CD) des CSH est le : A) CD4 B) CD8 C) CD34+ D) CD20. Rép: C
+Q58. Outre le CD34+, quel autre marqueur est présent sur les CSH ? A) CD117+ (c-kit) B) CD19 C) CD3 D) CD56. Rép: A
+Q59. La lignée myéloïde donne naissance au progéniteur commun appelé : A) CFU-L B) CFU-GEMM C) BFU-E D) CFU-GM. Rép: B
+Q60. Le progéniteur commun de la lignée lymphoïde est le : A) CFU-L B) CFU-E C) CFU-MK D) CFU-G. Rép: A
+Q61. Les progéniteurs sont mis en évidence par : A) Leur coloration au MGG B) Des techniques de culture cellulaire in vitro (Colonies) C) Un frottis sanguin simple D) Une radio. Rép: B
+Q62. Que signifie l'abréviation CFU ? A) Cellule Formatrice Unitaire B) Colony Forming Unit C) Central Flow Unit D) Cyto-Formative Unit. Rép: B
+Q63. Le CFU-GM donne naissance aux lignées : A) Érythroblastique et mégacaryocytaire B) Granulocytaire et monocytaire C) Basophile et éosinophile D) Lymphoïde B et T. Rép: B
+Q64. Les plaquettes dérivent du progéniteur : A) CFU-E B) CFU-G C) CFU-MK D) CFU-L. Rép: C
+Q65. Les globules rouges dérivent initialement du progéniteur : A) BFU-E / CFU-E B) CFU-MK C) CFU-GM D) CFU-Baso. Rép: A
+Q66. Le compartiment des précurseurs est caractérisé par : A) L'autorenouvellement B) La pluripotence C) L'amplification par mitoses et la maturation morphologique D) La circulation sanguine. Rép: C
+Q67. Dans la lignée cellulaire, le suffixe "blaste" désigne physiologiquement : A) Une cellule cancéreuse B) Une cellule sanguine mature C) Un précurseur morphologiquement immature D) Un lymphocyte T mémoire. Rép: C
+Q68. "Blaste" utilisé seul en clinique (sans préfixe) désigne souvent : A) Une cellule maligne avec blocage de maturation B) Un globule rouge jeune C) Une plaquette géante D) Une CSH saine. Rép: A
+Q69. La synthèse de l'hémoglobine se produit au stade de : A) CSH B) Progéniteurs C) Précurseurs (Érythroblastes) D) Réticulocytes matures. Rép: C
+Q70. Les cellules matures quittent la moelle osseuse pour rejoindre la circulation sanguine. Cette migration est : A) Transendothéliale B) Artérielle stricte C) Lymphatique D) Passive. Rép: A
+Q71. L'immunophénotypage utilise principalement quelle technique ? A) Frottis MGG B) Cytométrie en flux C) Échographie D) Culture cellulaire. Rép: B
+Q72. Chez les progéniteurs, le marqueur CD34 disparaît progressivement pour laisser place à d'autres, comme le : A) CD117 B) CD4 C) HLA classe II D) CD8. Rép: C
+Q73. Quelle est la durée de vie moyenne d'un globule rouge ? A) 5 à 7 jours B) 10 à 20 jours C) 100 à 120 jours D) 1 à 2 ans. Rép: C
+Q74. Quelle est la durée de développement d'un globule rouge dans la moelle ? A) 1 jour B) 5 à 7 jours C) 3 semaines D) 1 mois. Rép: B
+Q75. Quelle est la durée de vie des plaquettes ? A) Quelques heures B) 5 à 10 jours C) 1 mois D) 120 jours. Rép: B
+Q76. Quelle est la durée de vie des polynucléaires neutrophiles (PNN) dans le sang ? A) 6 heures à quelques jours B) 120 jours C) 1 à 2 ans D) 5 à 10 jours. Rép: A
+Q77. La fonction principale des PNN est : A) L'hémostase B) Le transport d'oxygène C) La phagocytose des bactéries D) La réaction allergique. Rép: C
+Q78. Les polynucléaires éosinophiles sont impliqués dans : A) L'hémostase B) La réaction antiparasitaire et allergique C) L'immunité antivirale D) Le transport de CO2. Rép: B
+Q79. Les lymphocytes T et B ont une durée de vie de : A) Quelques heures B) 10 jours C) Quelques heures à quelques années D) 120 jours. Rép: C
+Q80. Le rôle principal des plaquettes est : A) L'hémostase B) La phagocytose C) Le transport de l'O2 D) L'immunité humorale. Rép: A
+Partie 6 : Régulation, Voies de signalisation et Pathologies (Q81 - Q100)
+Q81. La production médullaire quotidienne de globules rouges est d'environ : A) 50 Millions B) 200 Milliards C) 500 Mille D) 1 Trillion. Rép: B
+Q82. Les cytokines exercent une action à distance par : A) Transport axonal B) Transport humoral C) Phagocytose D) Endocytose. Rép: B
+Q83. La régulation positive de l'hématopoïèse en amont (CSH et progéniteurs) est assurée notamment par : A) L'EPO B) Le SCF (Stem Cell Factor) et l'IL-6 C) Le TGF-B D) L'IL-5. Rép: B
+Q84. Quel facteur de différenciation terminale stimule la lignée mégacaryocytaire ? A) EPO B) G-CSF C) TPO (Thrombopoïétine) D) M-CSF. Rép: C
+Q85. L'EPO (érythropoïétine) stimule la lignée : A) Granulocytaire B) Lymphoïde C) Mégacaryocytaire D) Érythroblastique. Rép: D
+Q86. Le G-CSF stimule spécifiquement la lignée : A) Monocytaire B) Granuleuse C) Lymphoïde D) Érythroblastique. Rép: B
+Q87. Le M-CSF (Monocyte Colony Stimulating Factor) stimule la lignée : A) Érythroblastique B) Monocytaire C) Plaquétaire D) Lymphoïde T. Rép: B
+Q88. L'interleukine 5 (IL-5) est le facteur de croissance principal des : A) Éosinophiles B) Basophiles C) Neutrophiles D) Lymphocytes. Rép: A
+Q89. Parmi ces cytokines, laquelle est un inhibiteur de l'hématopoïèse ? A) IL-1 B) GM-CSF C) TGF-B D) SCF. Rép: C
+Q90. Le Facteur de Nécrose Tumorale (TNF-alpha) agit sur l'hématopoïèse comme : A) Un stimulateur de croissance B) Un facteur pro-inflammatoire et inhibiteur C) Une hormone érythroblastique D) Un facteur plaquettaire. Rép: B
+Q91. La fixation d'une cytokine sur son récepteur provoque : A) La mort immédiate de la cellule B) Une cascade de phosphorylation intracellulaire C) L'éjection du noyau D) La transformation en moelle jaune. Rép: B
+Q92. Parmi ces voies, laquelle est une voie de signalisation classique pour les cytokines ? A) Glycolyse B) JAK/STAT C) Cycle de Krebs D) Chaîne respiratoire. Rép: B
+Q93. L'érythropoïétine (EPO) est principalement synthétisée par : A) Le foie B) La moelle osseuse C) Le rein D) La rate. Rép: C
+Q94. En cas d'insuffisance rénale chronique, le taux d'EPO : A) Augmente B) Diminue C) Reste stable D) Disparaît totalement. Rép: B
+Q95. Le déficit en EPO dans l'insuffisance rénale provoque : A) Une thrombocytose B) Une leucémie C) Une anémie normochrome normocytaire D) Une aplasie médullaire. Rép: C
+Q96. Médicalement, comment traite-on l'anémie liée à l'insuffisance rénale ? A) Par greffe de moelle osseuse B) Par chimiothérapie C) Par injection d'EPO médicamenteuse D) Par splénectomie. Rép: C
+Q97. Une Leucémie Aiguë Lymphoïde (LAL) se caractérise cliniquement par : A) Adénopathies, splénomégalie et hépatomégalie B) Insuffisance rénale sévère C) Une anémie isolée D) Une prolifération de moelle jaune. Rép: A
+Q98. Le traitement curatif cellulaire de la LAL mentionné dans la vignette clinique est : A) L'injection de TPO B) La greffe de CSH C) La transfusion sanguine classique D) Les antibiotiques. Rép: B
+Q99. Avant une greffe de CSH, le patient doit recevoir : A) De l'EPO B) Une splénectomie C) Une chimiothérapie aplasiante (pour détruire la moelle malade) D) Un traitement par fer. Rép: C
+Q100. Les CSH utilisées pour une greffe peuvent être récoltées dans le sang périphérique grâce à une technique appelée : A) Dialyse B) Cytaphérèse C) Ponction lombaire D) Biopsie ostéomédullaire (BOM). Rép: B
+`;
+
+    let score = 0;
+
+    // Fonction de parsing robuste pour extraire vos QCMs
+    function parseQuizText(text) {
+        const parts = text.split(/(?=Partie \d+ :)/);
+        const quizData = [];
+
+        parts.forEach(part => {
+            const partTitleMatch = part.match(/(Partie \d+ :[^\n]+)/);
+            const partTitle = partTitleMatch ? partTitleMatch[1].trim() : "Questions";
+            
+            // Regex pour isoler chaque bloc de question
+            const questionsRegex = /Q(\d+)\.\s*(.*?)\s*A\)\s*(.*?)\s*B\)\s*(.*?)\s*C\)\s*(.*?)\s*D\)\s*(.*?)(?:\.)?\s*Rép:\s*([A-D])/gs;
+            
+            let match;
+            while ((match = questionsRegex.exec(part)) !== null) {
+                quizData.push({
+                    part: partTitle,
+                    id: match[1],
+                    question: match[2].trim(),
+                    options: {
+                        A: match[3].trim(),
+                        B: match[4].trim(),
+                        C: match[5].trim(),
+                        D: match[6].replace(/\.$/, "").trim() // Nettoyage du point final s'il y est
+                    },
+                    answer: match[7].trim()
+                });
+            }
+        });
+        return quizData;
+    }
+
+    // Affichage des QCM sur la page
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        const questions = parseQuizText(rawText);
+        let currentPart = "";
+
+        questions.forEach((q, index) => {
+            // Affichage du titre de la partie s'il change
+            if (q.part !== currentPart) {
+                currentPart = q.part;
+                const partHeader = document.createElement('h2');
+                partHeader.className = 'part-title';
+                partHeader.innerText = currentPart;
+                container.appendChild(partHeader);
+            }
+
+            // Création de la carte de la question
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `Q${q.id}. ${q.question}`;
+            card.appendChild(qText);
+
+            const optionsList = document.createElement('ul');
+            optionsList.className = 'options';
+
+            // Création des choix A, B, C, D
+            ['A', 'B', 'C', 'D'].forEach(opt => {
+                const li = document.createElement('li');
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `question-${index}`;
+                radio.value = opt;
+                
+                label.appendChild(radio);
+                label.appendChild(document.createTextNode(`${opt}) ${q.options[opt]}`));
+                li.appendChild(label);
+                optionsList.appendChild(li);
+            });
+            card.appendChild(optionsList);
+
+            // Bouton de vérification
+            const btn = document.createElement('button');
+            btn.className = 'btn-check';
+            btn.innerText = 'Vérifier la réponse';
+            card.appendChild(btn);
+
+            // Zone de feedback (correct/incorrect)
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            card.appendChild(feedback);
+
+            // Logique de validation
+            btn.addEventListener('click', () => {
+                const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+                if (!selected) {
+                    alert('Veuillez sélectionner une réponse.');
+                    return;
+                }
+                
+                const isCorrect = selected.value === q.answer;
+                feedback.style.display = 'block';
+                
+                if (isCorrect) {
+                    feedback.className = 'feedback correct';
+                    feedback.innerHTML = '✅ Bonne réponse !';
+                    score++;
+                    document.getElementById('score').innerText = score;
+                } else {
+                    feedback.className = 'feedback incorrect';
+                    feedback.innerHTML = `❌ Mauvaise réponse. La bonne réponse était : <strong>${q.answer}) ${q.options[q.answer]}</strong>`;
+                }
+                
+                // Désactiver les options après avoir répondu
+                const radios = document.querySelectorAll(`input[name="question-${index}"]`);
+                radios.forEach(r => r.disabled = true);
+                btn.style.display = 'none'; // Cacher le bouton une fois répondu
+            });
+
+            container.appendChild(card);
+        });
+    }
+
+    // Lancer la génération de la page au chargement
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
